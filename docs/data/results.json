@@ -46,6 +46,7 @@
   "It said “same owner” for 10 in 100 taken-over links in this test.",
   "It also asks a person about 9 in 100 good links. The 90% counts only if that person answers correctly.",
   "The two simple rules find more than the agent does alone, because they accuse four times as many good links. Allowed the same share of wrong accusations (4%), the agent would find 83% of the first set. We worked that out after opening the test, so treat it as a guide.",
+  "Ordinary web pages do not say when a link was written. With every link date removed, the agent alone found 54% of the second set instead of 65%, and asked about 14% of the good links instead of 8%. With a person it still reached 90%, and it wrongly accused 1.7%. We ran this check after the set was opened.",
   "It asked about bbc.co.uk in a saved run. We then added a rule, before the second sealed set was opened: a top 10,000 site, registered before the link, is not worth a question.",
   "A site that turned bad quietly, with an old registration date and normal words, can pass.",
   "Some country endings, such as .ae and .au, give this page no registration record. There it has only the page and the archive.",

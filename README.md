@@ -36,6 +36,8 @@ The 90% counts only if the person answers correctly. The two rules find more tha
 
 Counting every address, also those that no longer load. First set (455 taken over): caught 41.5%, asked 21.1%, not loading 28.4%, nobody owns it 2.2%, called fine 6.8%. Second set (220): 43.6%, 21.4%, 24.1%, 4.5%, 6.4%.
 
+Ordinary pages carry no link dates. `tests/nodates.mjs` repeats the second set with every date removed (run after the set was opened): 53.9% alone, 90.1% with a person, 1.7% wrong, 13.8% of good links asked. In 59 cases the 2019 copy had not been fetched, so the agent decided without it.
+
 Between the two sets one rule was added: a top 10,000 site registered before the link was written is not worth a question. The model and its limits did not change. SHA-1: `clues.js` 81b05499, `model.json` 7c2e67d0, `known.txt` 5621e7f9, `agent.js` fe3b99ad (first set) and a465bc01 (second set).
 
 ## What it does not do

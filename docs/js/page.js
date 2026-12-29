@@ -18,7 +18,7 @@ export async function collect(input) {
   let url = input.trim(); if (!/^https?:\/\//i.test(url)) url = 'https://' + url; const own = nameOf(url); if (!own) throw Error('That does not look like a public web address.');
   const m = url.match(/^https?:\/\/([a-z-]+)(?:\.m)?\.wikipedia\.org\/wiki\/([^?#]+)/i);
   if (m) { const j = await (await get(`https://${m[1]}.wikipedia.org/w/api.php?origin=*&format=json&action=query&prop=revisions&rvprop=content&rvslots=main&redirects=1&titles=${m[2]}`)).json(), p = Object.values(j.query?.pages || {})[0]; if (!p?.revisions) throw Error('Wikipedia has no article at that address.'); return {title: p.title, kind: 'wikipedia', url, names: group(citations(p.revisions[0].slots.main['*']).filter(c => c.mark !== 'dead' && c.mark !== 'unfit'))}; }
-  const r = await todayByReader(url); if (r.code !== 200 || !r.raw) throw Error(r.code === 'busy' ? 'The reading service is busy. Wait a minute and try again.' : 'That page could not be read.');
+  const r = await todayByReader(url); if (r.code !== 200 || !r.raw) throw Error(r.code === 'busy' ? 'The free service that reads ordinary pages is busy. Wikipedia articles do not need it, and the saved runs always open.' : 'That page could not be read.');
   const L = []; for (const x of r.raw.matchAll(/\[((?:[^\[\]]|\[[^\]]*\])*)\]\((https?:\/\/[^)\s]+)/g)) { const d = nameOf(x[2]); if (d && d !== own && !SKIP.test(d)) L.push({domain: d, url: x[2], title: x[1].replace(/!?\[|\]|\([^)]*\)/g, ' ').trim().slice(0, 120), seen: null}); }
   return {title: r.title || url, kind: 'page', url, names: group(L)};
 }
