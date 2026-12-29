@@ -46,11 +46,13 @@ It reads public pages, public records and a public archive. It never logs in, sc
 ## Run it
 
 ```
-python3 -m http.server -d site 8000     # the page
+python3 -m http.server -d docs 8000     # the page
 node tests/names.test.mjs               # 14 checks
 node tests/agent.test.mjs               # 12 behaviour checks, no network
-node watch.mjs 150                      # the weekly watch
+node watch.mjs 150                      # the watch: remembers the last run, reports only what is new
 ```
+
+`weekly-schedule.yml` runs the watch every Monday once it is placed in `.github/workflows/`. It is not switched on yet.
 
 ## Sources
 

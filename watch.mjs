@@ -1,10 +1,10 @@
 // The weekly watch. Reads the outside links of a fixed list of public pages, checks every name, and reports only what changed since last time.
 // It runs by itself, but it only writes a report. `node watch.mjs [how many pages to open]`
-import fs from 'fs';import {collect} from './site/js/page.js';import {survey} from './site/js/agent.js';import {registry,oldCopy,readHtml,get,wall} from './site/js/look.js';
+import fs from 'fs';import {collect} from './docs/js/page.js';import {survey} from './docs/js/agent.js';import {registry,oldCopy,readHtml,get,wall} from './docs/js/look.js';
 // Say who is asking, as Wikipedia requests.
 const net=globalThis.fetch;globalThis.fetch=(u,o={})=>net(u,{...o,headers:{'user-agent':'changed-hands/1.0 (https://github.com/michnnd/changed-hands)',...o.headers}});
-const J=f=>JSON.parse(fs.readFileSync('site/data/'+f)),M=J('model.json'),S=J('registries.json'),I=J('old-index.json'),known=new Map(fs.readFileSync('site/data/known.txt','utf8').split('\n').map((d,i)=>[d,i+1]));
-const pages=JSON.parse(fs.readFileSync('watch-list.json')),reads=+process.argv[2]||150,F='site/data/weekly.json',past=fs.existsSync(F)?JSON.parse(fs.readFileSync(F)):null,by=new Map();
+const J=f=>JSON.parse(fs.readFileSync('docs/data/'+f)),M=J('model.json'),S=J('registries.json'),I=J('old-index.json'),known=new Map(fs.readFileSync('docs/data/known.txt','utf8').split('\n').map((d,i)=>[d,i+1]));
+const pages=JSON.parse(fs.readFileSync('watch-list.json')),reads=+process.argv[2]||150,F='docs/data/weekly.json',past=fs.existsSync(F)?JSON.parse(fs.readFileSync(F)):null,by=new Map();
 for(const t of pages){try{const p=await collect('https://en.wikipedia.org/wiki/'+encodeURIComponent(t.replaceAll(' ','_')));for(const o of p.names){const k=by.get(o.domain);if(!k)by.set(o.domain,{...o,rank:known.get(o.domain)||0,pages:[p.title]});else{k.pages.push(p.title);if(o.seen&&(!k.seen||o.seen<k.seen))k.seen=o.seen;k.marked||=o.marked}}}catch(e){console.log('skipped',t,e.message)}await new Promise(r=>setTimeout(r,2500))}
 const today=async o=>{try{const r=await get('http://'+o.domain+'/',{headers:{'user-agent':'Mozilla/5.0 (compatible; changed-hands/1.0; +https://github.com/michnnd/changed-hands)'}},15000);const h=readHtml((await r.text()).slice(0,400000));return{code:r.status===200&&wall(h.title)?403:r.status,to:r.url,...h}}catch(e){return{code:String(e.cause?.code||e.name)}}};
 const names=[...by.values()];await survey(names,M,{registry:d=>registry(d,S),today,before:d=>oldCopy(d,I)},()=>{},{reads,asks:6,opens:6});

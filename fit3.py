@@ -50,5 +50,5 @@ for k in KS:
     for e in m.estimators_[:,0]:
         q=e.tree_;t.append({'f':[int(a) for a in q.feature],'t':[round(float(a),5) for a in q.threshold],'l':q.children_left.tolist(),'r':q.children_right.tolist(),'v':[round(float(a[0][0])*m.learning_rate,5) for a in q.value]})
     stages.append({'base':float(np.log(prior/(1-prior))),'trees':t})
-json.dump({'trained':'tuning half only','cut':[{'lo':a,'hi':b} for a,b in cut],'stages':stages},open('site/data/model.json','w'),separators=(',',':'))
+json.dump({'trained':'tuning half only','cut':[{'lo':a,'hi':b} for a,b in cut],'stages':stages},open('docs/data/model.json','w'),separators=(',',':'))
 json.dump([float(a) for a in fit(T,y,'abc').predict_proba(X(T[:50],'abc'))[:,1]],open('data/check50.json','w'))
