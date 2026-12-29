@@ -93,3 +93,5 @@ export function trace(o) {
 }
 export const mail = t => `mailto:?subject=${encodeURIComponent(t.split('\n')[0].replace(/^Subject: /, ''))}&body=${encodeURIComponent(t.split('\n').slice(2).join('\n').slice(0, 1700))}`;
 export const citation = o => { const l = o.links[0], c = l.archive ? `|archive-url=${l.archive} ` : '|archive-url= '; return `{{cite web |url=${l.url} |title=${l.title || ''} ${l.seen ? `|access-date=${l.seen} ` : ''}${c}|url-status=usurped}}`; };
+// A judged gambling site is described, never advertised: its own title is not shown.
+export const nowTitle = o => o.verdict === 'taken' && hits((o.now?.title || '') + ' ' + (o.now?.text || '')) > 0 || (o.verdict === 'taken' && /slot|casino|gaming online/i.test(o.now?.title || '')) ? 'A gambling site. Its name is hidden here.' : o.now?.title;

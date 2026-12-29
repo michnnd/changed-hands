@@ -1,7 +1,7 @@
 import {survey, answered} from './agent.js';
 import {registry, eyesToday, oldCopy, archiveClosed} from './look.js';
 import {collect} from './page.js';
-import {reasons, trace, mail, citation, notice, date, shown, hide, LABEL} from './words.js';
+import {reasons, trace, mail, citation, notice, date, shown, hide, LABEL, nowTitle} from './words.js';
 import {Log, verify} from './log.js';
 const $ = s => document.querySelector(s), el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x != null) e.textContent = x; return e; };
 const json = u => fetch(u).then(r => r.json()), win = $('#win'), slide = $('#slide');
@@ -19,7 +19,7 @@ function draw() {
 function show(o) {
   S.open = o; draw(); const c = el('div', 'card'), bar = el('div', 'bar'); bar.append(el('span', '', shown(o))); const pair = el('div', 'pair'), a = el('div'), b = el('div'), bad = o.verdict === 'taken' || o.verdict === 'open';
   a.append(el('small', '', !o.title && o.old?.when ? date(o.old.when) : 'What the link was for'), el('p', o.title || o.old?.title ? '' : 'empty', o.verdict === 'open' ? 'Hidden with the name.' : o.title || o.old?.title || 'No earlier title found.')); if (bad) b.className = 'hot';
-  b.append(el('small', '', o.now?.from === 'crawl' ? `Newest copy, ${date(o.now.when)}` : 'Today'), el('p', '', o.verdict === 'open' ? 'Nobody owns this name.' : (o.now?.code !== 403 && o.now?.title) || (o.now?.code === 403 ? 'The site refused to be read.' : o.verdict === 'dead' ? 'The page does not load.' : o.now ? 'The page shows no title.' : o.why === 'budget' ? 'Not opened in this run.' : o.why === 'unread' ? 'Nobody could show this page.' : 'Not opened. The owner record was enough.'))); if (!bad && !o.now?.title) b.lastChild.className = 'empty';
+  b.append(el('small', '', o.now?.from === 'crawl' ? `Newest copy, ${date(o.now.when)}` : 'Today'), el('p', '', o.verdict === 'open' ? 'Nobody owns this name.' : (o.now?.code !== 403 && nowTitle(o)) || (o.now?.code === 403 ? 'The site refused to be read.' : o.verdict === 'dead' ? 'The page does not load.' : o.now ? 'The page shows no title.' : o.why === 'budget' ? 'Not opened in this run.' : o.why === 'unread' ? 'Nobody could show this page.' : 'Not opened. The owner record was enough.'))); if (!bad && !o.now?.title) b.lastChild.className = 'empty';
   pair.append(a, b); c.append(bar, pair); const w = el('ul', 'why'); w.append(...reasons(o).map(x => el('li', '', x))); c.append(w); const T = trace(o); if (T.length) { const ol = el('ol', 'trace'); ol.append(...T.map(t => { const li = el('li'), m = el('span', 'meter'); m.style.setProperty('--d', (t.p ?? 0) + '%'); li.append(el('b', '', t.look), el('span', 'score', t.p == null ? '' : `Doubt ${t.p} of 100`), m, el('p', '', t.then)); return li; })); c.append(el('h3', '', 'How it decided'), ol); }
   if (o.verdict === 'ask') { const h = el('h3', '', 'Is this still the same site?'), d = el('div', 'btns'); for (const [k, t] of [['same', 'Yes, the same'], ['other', 'No, a different one']]) { const x = el('button', 'btn', t); x.type = 'button'; x.onclick = () => { answered(o, k); S.log.add('Person', `Said ${o.domain} is ${k === 'same' ? 'the same site' : 'a different site'}`); show(o); }; d.append(x); } c.append(h, d); }
   if (bad) c.append(...gate(o)); $('#card').replaceChildren(c);
