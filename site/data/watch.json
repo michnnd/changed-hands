@@ -1,0 +1,60 @@
+{
+ "title": "In the UAE, four trusted names belong to nobody.",
+ "text": "On 29 December 2026 the agent read 6,000 archived pages and found outside links on 483 UAE websites, without visiting those websites. Each result below was then checked against the name’s older copies. Five names have already changed hands. Four can still be saved.",
+ "cases": [
+  {
+   "from": "A university’s partners page",
+   "was": "An official tourism site",
+   "now": "An online casino guide in Arabic",
+   "kind": "taken"
+  },
+  {
+   "from": "A government accreditation body’s news page",
+   "was": "The site of a 2024 conference",
+   "now": "Lottery betting",
+   "kind": "taken"
+  },
+  {
+   "from": "A government guide for new residents",
+   "was": "A community society, online since 2006",
+   "now": "Online slots",
+   "kind": "taken"
+  },
+  {
+   "from": "A university’s partners page",
+   "was": "A social development charity",
+   "now": "The name is for sale",
+   "kind": "taken"
+  },
+  {
+   "from": "A college website",
+   "was": "A working copy of the college’s pages, kept by a web studio",
+   "now": "The name is for sale",
+   "kind": "taken"
+  },
+  {
+   "from": "A government guide for new residents",
+   "was": "Listed there as a nearby school",
+   "now": "Nobody owns the name",
+   "kind": "open"
+  },
+  {
+   "from": "A university’s partners page",
+   "was": "A school, seen in its 2019 copy",
+   "now": "Nobody owns the name",
+   "kind": "open"
+  },
+  {
+   "from": "A university’s partners page",
+   "was": "A partner, shown there by its logo",
+   "now": "Nobody owns the name",
+   "kind": "open"
+  },
+  {
+   "from": "A school’s news page",
+   "was": "A meal ordering service for pupils, named in the news post",
+   "now": "Nobody owns the name",
+   "kind": "open"
+  }
+ ]
+}

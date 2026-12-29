@@ -1,0 +1,50 @@
+// The agent's eyes. Each function takes one look at one address and says what it saw. Nothing here changes anything anywhere.
+import {ending, askable} from './names.js';
+const wait = ms => new Promise(r => setTimeout(r, ms));
+export async function get(url, opt = {}, ms = 20000) { const c = new AbortController(), t = setTimeout(() => c.abort(), ms); try { return await fetch(url, {...opt, signal: c.signal}); } finally { clearTimeout(t); } }
+// Look 1: the public registration record (RDAP). "free" is only said when the registry has no record AND the name has no name servers.
+export async function registry(d, services) {
+  const base = services[ending(d)]; if (!base || !askable(d)) return {s: 'none'};
+  for (let k = 0; k < 2; k++) {
+    try {
+      const r = await get(base.replace(/\/$/, '') + '/domain/' + d, {headers: {accept: 'application/rdap+json'}}, 15000);
+      if (r.status === 404) return {s: await servers(d) === 0 ? 'free' : '?'};
+      if (r.ok) { const j = await r.json(), e = Object.fromEntries((j.events || []).map(x => [x.eventAction, (x.eventDate || '').slice(0, 10)])); return {s: 'ok', reg: e.registration || null, ends: e.expiration || null, ns: (j.nameservers || []).map(n => (n.ldhName || '').toLowerCase()).slice(0, 3), status: j.status || []}; }
+    } catch (e) { if (e instanceof TypeError) return {s: 'none'}; } // this registry does not answer web pages
+    await wait(900);
+  }
+  return {s: '?'};
+}
+// How many name servers answer for it. null when the lookup itself failed.
+export async function servers(d) { try { const j = await (await get(`https://dns.google/resolve?name=${encodeURIComponent(d)}&type=NS`, {}, 9000)).json(); return j.Status === 3 ? 0 : (j.Answer || []).filter(a => a.type === 2).length || (j.Status === 0 ? -1 : null); } catch { return null; } }
+const strip = h => h.replace(/<(script|style)\b[\s\S]*?<\/\1>|<[^>]+>/gi, ' ').replace(/&(?:nbsp|#160);/g, ' ').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+export function readHtml(h) { const t = h.match(/<title[^>]*>([\s\S]*?)<\/title>/i), l = h.match(/<html[^>]*\blang=["']?([a-zA-Z-]+)/i); return {title: t ? strip(t[1]).slice(0, 160) : '', lang: l ? l[1] : '', text: strip(h.slice(0, 250000)).slice(0, 3000)}; }
+// Look 2: what the address shows today. A browser cannot read other sites, so a public reading service (r.jina.ai) opens the page as a visitor would.
+// A page that only says "prove you are human" is not the site's own page.
+export const wall = t => /^(just a moment|one moment,? please|attention required|access denied|checking your browser|please wait|verify(ing)? you are human|are you a robot|security check|403\b|forbidden|robot or human)/i.test(String(t || '').trim());
+export async function todayByReader(url) {
+  try {
+    const r = await get('https://r.jina.ai/' + url, {headers: {accept: 'application/json', 'x-timeout': '15'}}, 32000); if (r.status === 429) return {code: 'busy'};
+    const j = await r.json(), x = j.data; if (!x) return {code: 'no answer'};
+    const w = String(x.warning || ''), m = w.match(/returned error (\d+)/), text = String(x.content || '').replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1 ').replace(/[#*_>|`]+/g, ' ').replace(/\s+/g, ' ').trim();
+    // Only 404 and 410 mean the page is gone. Any other error means the site refused this reader.
+    const code = !m ? (wall(x.title) ? 403 : 200) : m[1] === '404' || m[1] === '410' ? +m[1] : 403;
+    return {code, to: x.url || url, title: String(x.title || '').slice(0, 160), lang: x.metadata?.lang || '', text: text.slice(0, 3000), links: x.links, raw: x.content};
+  } catch { return {code: 'no answer'}; }
+}
+// Look 3: what it used to be. Reads three small pieces of a 2019 crawl by Common Crawl.
+const CC = 'https://data.commoncrawl.org/';
+const range = async (p, a, n) => { const r = await get(CC + p, {headers: {Range: `bytes=${a}-${a + n - 1}`}}, 25000); if (r.status !== 206) throw Error('archive ' + r.status); return r; };
+const unzip = async r => new Uint8Array(await new Response(r.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+const utf = b => new TextDecoder().decode(b);
+const last = (a, k) => { let lo = 0, hi = a.length; while (lo < hi) { const m = (lo + hi) >> 1; a[m] <= k ? lo = m + 1 : hi = m; } return Math.max(0, lo - 1); };
+export async function oldCopy(d, ix) {
+  try {
+    const key = d.split('.').reverse().join(',') + ')/', I = `cc-index/collections/${ix.crawl}/indexes/`, i = last(ix.keys, key), a = ix.at[i], b = ix.at[i + 1] ?? ix.size;
+    const L = utf(new Uint8Array(await (await range(I + 'cluster.idx', a, b - a)).arrayBuffer())).trim().split('\n').map(l => l.split('\t')), k = L[last(L.map(l => l[0]), key)];
+    let best = null; for (const l of utf(await unzip(await range(I + k[1], +k[2], +k[3]))).split('\n')) { if (!l.startsWith(key)) continue; const [u, ts, ...js] = l.split(' '), r = JSON.parse(js.join(' ')); if (r.status !== '200' || !/html/.test(r.mime || '')) continue; if (u === key || !best) best = {ts, r}; if (u === key) break; }
+    if (!best) return {none: true};
+    const h = utf(await unzip(await range(best.r.filename, +best.r.offset, +best.r.length))), cut = h.indexOf('\r\n\r\n', h.indexOf('\r\n\r\n') + 4);
+    return {when: best.ts.slice(0, 4) + '-' + best.ts.slice(4, 6) + '-' + best.ts.slice(6, 8), url: best.r.url, ...readHtml(h.slice(cut + 4))};
+  } catch (e) { return {failed: String(e.message || e).slice(0, 60)}; }
+}

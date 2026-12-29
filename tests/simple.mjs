@@ -1,0 +1,5 @@
+// The simple rules on the sealed half, for comparison. Only addresses that still load.
+import {cases} from '../train.mjs';import {GAMBLE} from '../site/js/clues.js';import fs from 'fs';
+const L=cases.filter(o=>o.test===1&&o.now.code===200),P=L.filter(o=>o.label==='usurped'),N=L.filter(o=>o.label==='live'),R=JSON.parse(fs.readFileSync('data/run1.json')),v=new Map(R.map(r=>[r.d,r.v]));
+const show=(n,f)=>console.log(n.padEnd(34),'finds',(100*P.filter(f).length/P.length).toFixed(1)+'%','wrongly flags',(100*N.filter(f).length/N.length).toFixed(1)+'%');console.log(P.length,'taken over,',N.length,'good');
+show('link checker (page loads)',()=>false);show('gambling words, 3 or more',o=>((o.now.title+' '+o.now.text).match(GAMBLE)||[]).length>2);show('registered after last read',o=>!!(o.reg.reg&&o.seen&&o.reg.reg>o.seen));show('both rules together',o=>((o.now.title+' '+o.now.text).match(GAMBLE)||[]).length>2||!!(o.reg.reg&&o.seen&&o.reg.reg>o.seen));show('the agent alone',o=>v.get(o.domain)==='taken');show('the agent, with questions',o=>['taken','ask','open'].includes(v.get(o.domain)));

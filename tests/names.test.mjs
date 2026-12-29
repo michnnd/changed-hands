@@ -1,0 +1,3 @@
+import assert from 'node:assert/strict';import {nameOf,askable} from '../site/js/names.js';
+const T=[['http://www.Example.com/x','example.com'],['https://a.b.example.co.uk/','example.co.uk'],['http://www.cs.ox.ac.uk/p','ox.ac.uk'],['mohap.gov.ae','mohap.gov.ae'],['https://www.moc.gov.ae/x','moc.gov.ae'],['http://10.0.0.1/',null],['http://localhost',null],['http://gov.ae/',null],['https://x.y.city.kawasaki.jp/','city.kawasaki.jp'],['http://foo.bar.ck/','foo.bar.ck'],['http://www.ck/','www.ck'],['mailto:a@b.com',null]];
+let n=0;for(const [u,w] of T){assert.equal(nameOf(u),w,u);n++}assert.equal(askable('ox.ac.uk'),false);assert.equal(askable('example.org'),true);console.log(n+2,'name checks passed');

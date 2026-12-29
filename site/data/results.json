@@ -1,0 +1,49 @@
+{
+ "text": "Wikipedia’s editors mark links that were taken over. We used their marks as the answer key and kept half of it sealed. This is the sealed half, opened once: 276 addresses that were taken over and still load, and 428 good ones.",
+ "head": [
+  "",
+  "Finds taken-over links",
+  "Wrongly accuses a good one"
+ ],
+ "rows": [
+  {
+   "t": "An ordinary link checker",
+   "v": [
+    "0%",
+    "0%"
+   ]
+  },
+  {
+   "t": "Two simple rules: gambling words, or registered after the link",
+   "v": [
+    "74%",
+    "4.2%"
+   ]
+  },
+  {
+   "t": "The agent, deciding alone",
+   "v": [
+    "64%",
+    "0.7%"
+   ],
+   "main": 1
+  },
+  {
+   "t": "The agent, with the ones it hands to a person",
+   "v": [
+    "90%",
+    "0.7%"
+   ],
+   "main": 1
+  }
+ ],
+ "fails": [
+  "It said “same owner” for 10 in 100 taken-over links in this test.",
+  "It also asks a person about 10 in 100 good links. The 90% counts only if that person answers correctly.",
+  "A site that turned bad quietly, with an old registration date and normal words, can pass.",
+  "Some country endings, such as .ae and .au, give this page no registration record. There it has only the page and the archive.",
+  "The answer key is not perfect. Some marked links look normal today, and some unmarked ones have become casinos.",
+  "The live check uses a reading service that some sites refuse. The sealed test used direct visits, so live results can differ.",
+  "The archive holds a 2019 copy for only part of the names."
+ ]
+}

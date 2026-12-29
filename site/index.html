@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Changed Hands</title>
+<meta name="description" content="Finds trusted links whose address now belongs to someone else, and names nobody owns yet, while they can still be saved.">
+<link rel="preload" href="fonts/schibsted.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top"><a class="mark" href="#top">Changed Hands</a><nav><a href="#try">Check a page</a><a href="#uae">UAE watch</a><a href="#tests">Tests</a></nav></header>
+<main id="top">
+<section class="hero">
+  <div class="say">
+    <h1>Same address. New owner.</h1>
+    <p>When a website’s name runs out, anyone can buy it. Every trusted page that linked to it still does.</p>
+    <p>This agent finds those links across a whole country, and the names nobody owns yet, while they can still be saved.</p>
+    <a class="go" href="#try">Check a page</a>
+  </div>
+  <figure class="win" id="win">
+    <div class="bar"><span id="heroname">mexiconuevaera.com</span></div>
+    <div class="pane"><div class="was"><small>23 May 2019</small><p>Preventing cancer goes beyond not smoking</p><small>México Nueva Era, a news site (title translated)</small></div><div class="is"><small>Today</small><p>Best online casinos in Mexico 2026: ranking</p><small>Same address, registered again on 21 August 2023 (title translated)</small></div></div>
+    <label class="time"><span>2019</span><input id="slide" type="range" min="0" max="100" value="0" aria-label="Move from 2019 to today"><span>Today</span></label>
+    <figcaption>On 29 December 2026 a Wikipedia article still linked here and marked the link as live.</figcaption>
+  </figure>
+</section>
+
+<section class="try" id="try">
+  <div class="ask"><h2>Check a page</h2>
+    <form id="f"><label for="u">Address of any public page</label><div class="row"><input id="u" name="u" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://en.wikipedia.org/wiki/…"><button class="go">Check its links</button></div></form>
+    <p class="ex">Or try a Wikipedia article: <span id="ex"></span></p>
+  </div>
+  <div id="run" class="run" hidden>
+    <div class="left"><p id="sum" class="sum" role="status"></p><ol id="list"></ol></div>
+    <div class="right" id="card" tabindex="-1"></div>
+  </div>
+</section>
+
+<section class="uae" id="uae"><div class="in"><h2 id="uaeh"></h2><p id="uaep"></p><div id="cases" class="cases"></div><p id="week" class="week"></p><p class="note">Names and linking organisations are hidden on purpose. The full list is for the approving analyst, never for this page.</p></div></section>
+
+<section class="tests" id="tests"><div class="in"><h2>How often is it right?</h2><p id="tp"></p><div class="scroll"><table id="tt"></table></div><h3>Where it fails</h3><ul id="tf"></ul></div></section>
+
+<section class="rules"><div class="in two"><div><h2>What it may do alone</h2><ul><li>Read public pages, public registration records and a public archive.</li><li>Decide which look to take next, and stop when it is sure.</li><li>Draft a private notice.</li></ul></div><div><h2>What it never does</h2><ul><li>Log in, scan or test anybody’s site.</li><li>Send a notice. A person approves each one.</li><li>Buy a name, or show the public which names are free.</li></ul></div></div></section>
+</main>
+<footer><p>Built by Mosab. Records from registries (RDAP), old pages from Common Crawl, links from Wikipedia, current pages read through r.jina.ai. <a href="https://github.com/michnnd/changed-hands">Code and tests</a></p></footer>
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

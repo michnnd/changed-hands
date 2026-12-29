@@ -1,0 +1,59 @@
+# Changed Hands
+
+When a website's name runs out, anyone can buy it. Every trusted page that linked to it still does. This agent finds those links, and the names nobody owns yet, while they can still be saved.
+
+**Try it:** https://michnnd.github.io/changed-hands/ (nothing to install, no account)
+
+## How it works
+
+For each outside address on a page the agent takes up to three looks, and stops as soon as it is sure:
+
+1. **Owner.** The public registration record (RDAP) and name servers.
+2. **Today.** What the page shows now.
+3. **Before.** A 2019 copy from Common Crawl.
+
+The registry is cheap, so every name is asked there first. Opening pages is costly, so the most doubtful names are opened first. The verdict is one of: same owner, changed hands, owned by nobody, does not load, or *you decide*. It drafts a private notice in English and Arabic. It cannot send it. A person approves, and every step goes into a record in which any later change shows.
+
+There is no language model in the decision. The three scorers are small tree models trained on our own answer key, so the same evidence always gives the same answer.
+
+## Results
+
+Answer key: links that Wikipedia's editors marked as taken over, and links they did not mark. Half was sealed by a fixed rule on the name, the agent was frozen, and the sealed half was opened once on 29 December 2026: 276 taken-over addresses that still load and 428 good ones.
+
+| | Finds taken-over links | Wrongly accuses a good one |
+|---|---|---|
+| Ordinary link checker | 0% | 0% |
+| Two simple rules (gambling words, or registered after the link) | 73.6% | 4.2% |
+| The agent alone | 63.8% | 0.7% |
+| The agent, with the ones it hands to a person | 90.2% | 0.7% |
+
+It also hands 10% of the good links to a person. The 90.2% counts only if that person answers correctly. Counting every address in the sealed half, also those that no longer load (455 taken over, 551 good): caught 41.5%, asked 21.1%, not loading 28.4%, nobody owns it 2.2%, called fine 6.8%; 0.7% of good ones wrongly accused.
+
+Frozen files (SHA-1 at the time of the sealed run): `clues.js` 81b05499, `model.json` 7c2e67d0, `known.txt` 5621e7f9, `agent.js` fe3b99ad. After the run only the live page's queue and error handling in `agent.js` changed, not the decision.
+
+## What it does not do
+
+It reads public pages, public records and a public archive. It never logs in, scans or tests a site, never sends anything, never buys a name, and never shows the public which names are free. Names and organisations found in the UAE sweep are not in this repository.
+
+## Known faults
+
+- One in ten taken-over links that load were called "same owner" in the sealed test.
+- Some endings, such as `.ae` and `.au`, give a web page no registration record.
+- The answer key is mostly English Wikipedia and has mistakes in both directions.
+- The live page reads sites through r.jina.ai, which some sites refuse. The sealed test used direct visits.
+- The 2019 copy exists for only part of the names.
+
+## Run it
+
+```
+python3 -m http.server -d site 8000     # the page
+node tests/names.test.mjs               # 14 checks
+node tests/agent.test.mjs               # 12 behaviour checks, no network
+node watch.mjs 150                      # the weekly watch
+```
+
+## Sources
+
+Registries (RDAP), [Common Crawl](https://commoncrawl.org), Wikipedia (CC BY-SA), the [Tranco list](https://tranco-list.eu) of 29 December 2026 (list X8L4N, first 50,000), the Public Suffix List (MPL 2.0). Fonts: Schibsted Grotesk and IBM Plex Sans Arabic (OFL).
+
+Code: MIT.
