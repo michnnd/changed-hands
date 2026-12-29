@@ -22,6 +22,8 @@ export async function inspect(o, M, eyes, tell = () => {}) {
   return finish(o, next, null, tell);
 }
 function finish(o, verdict, why, tell) { o.verdict = verdict; if (why) o.why = why; tell(o, verdict); return o; }
+// When no look at today's page worked: a name registered after the link was written goes to a person, the rest stay unknown.
+export const unseen = o => o.reg?.reg && o.seen && o.reg.reg > o.seen ? 'ask' : 'unread';
 // A whole page or country. The registry is cheap, so every name is asked there first. Opening pages is costly, so reads go to the most doubtful names first.
 export async function survey(names, M, eyes, tell = () => {}, {reads = 30, asks = 8, opens = 4, live = () => true} = {}) {
   const pool = (n, L, f) => { const q = [...L]; return Promise.all(Array.from({length: n}, async () => { for (let x; live() && (x = q.shift());) await f(x); })); }, open = [];
@@ -30,7 +32,7 @@ export async function survey(names, M, eyes, tell = () => {}, {reads = 30, asks 
   await pool(opens, open, async o => {
     if (left-- <= 0) return finish(o, 'later', 'budget', tell);
     tell(o, 'opening'); const failed = () => o.now.code === 'busy' || o.now.code === 'no answer'; o.now = await eyes.today(o); if (failed()) { await new Promise(r => setTimeout(r, eyes.rest ?? 0)); o.now = await eyes.today(o); }
-    if (failed()) { o.now = null; return finish(o, 'unread', 'unread', tell); }
+    if (failed()) { o.now = null; return finish(o, unseen(o), 'unread', tell); }
     o.looks.push('today'); let next = decide(o, 2, M);
     if (next === 'before') { tell(o, next); o.old = await eyes.before(o.domain); o.looks.push('before'); if (!o.seen && o.old?.when) { o.seen = o.old.when; o.seenFrom = 'archive'; } next = decide(o, 3, M); }
     finish(o, next, null, tell);

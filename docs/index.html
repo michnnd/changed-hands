@@ -28,10 +28,10 @@
 <section class="try" id="try">
   <div class="ask"><h2>Check a page</h2>
     <form id="f"><label for="u">Address of any public page</label><div class="row"><input id="u" name="u" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://en.wikipedia.org/wiki/…"><button class="go">Check its links</button></div></form>
-    <p class="ex">Or try a Wikipedia article: <span id="ex"></span></p>
+    <p class="ex">Or open a saved run of a Wikipedia article: <span id="ex"></span></p>
   </div>
   <div id="run" class="run" hidden>
-    <div class="left"><p id="sum" class="sum" role="status"></p><ol id="list"></ol></div>
+    <div class="left"><p id="sum" class="sum" role="status"></p><button id="live" class="btn" type="button" hidden>Run it live now</button><ol id="list"></ol></div>
     <div class="right" id="card" tabindex="-1"></div>
   </div>
 </section>
@@ -42,7 +42,7 @@
 
 <section class="rules"><div class="in two"><div><h2>What it may do alone</h2><ul><li>Read public pages, public registration records and a public archive.</li><li>Decide which look to take next, and stop when it is sure.</li><li>Draft a private notice.</li></ul></div><div><h2>What it never does</h2><ul><li>Log in, scan or test anybody’s site.</li><li>Send a notice. A person approves each one.</li><li>Buy a name, or show the public which names are free.</li></ul></div></div></section>
 </main>
-<footer><p>Built by Mosab. Records from registries (RDAP), old pages from Common Crawl, links from Wikipedia, current pages read through r.jina.ai. <a href="https://github.com/michnnd/changed-hands">Code and tests</a></p></footer>
+<footer><p>Built by Mosab. Records from registries (RDAP), old and recent pages from Common Crawl, links from Wikipedia. A few pages that no crawl holds are read through r.jina.ai. <a href="https://github.com/michnnd/changed-hands">Code and tests</a></p></footer>
 <script type="module" src="js/app.js"></script>
 </body>
 </html>

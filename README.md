@@ -40,7 +40,8 @@ It reads public pages, public records and a public archive. It never logs in, sc
 - One in ten taken-over links that load were called "same owner" in the sealed test.
 - Some endings, such as `.ae` and `.au`, give a web page no registration record.
 - The answer key is mostly English Wikipedia and has mistakes in both directions.
-- The live page reads sites through r.jina.ai, which some sites refuse. The sealed test used direct visits.
+- The live page cannot visit sites itself. It reads the two newest Common Crawl copies, then asks r.jina.ai for a few names no copy holds. Those copies miss many taken-over sites. On the same sealed names, with the copies only: caught 19.2%, asked 47.5%, called fine 9.4%, could not open 23.2%; 0.7% of good ones wrongly accused. That test stopped early (276 bad, 293 of 428 good) when the archive asked us to slow down. The main test above used direct visits, as `watch.mjs` does.
+- The example runs on the page are saved: real runs of `watch.mjs` with the date shown.
 - The 2019 copy exists for only part of the names.
 
 ## Run it
@@ -48,7 +49,7 @@ It reads public pages, public records and a public archive. It never logs in, sc
 ```
 python3 -m http.server -d docs 8000     # the page
 node tests/names.test.mjs               # 14 checks
-node tests/agent.test.mjs               # 12 behaviour checks, no network
+node tests/agent.test.mjs               # 14 behaviour checks, no network
 node watch.mjs 150                      # the watch: remembers the last run, reports only what is new
 ```
 

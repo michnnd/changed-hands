@@ -43,7 +43,7 @@
   "A site that turned bad quietly, with an old registration date and normal words, can pass.",
   "Some country endings, such as .ae and .au, give this page no registration record. There it has only the page and the archive.",
   "The answer key is not perfect. Some marked links look normal today, and some unmarked ones have become casinos.",
-  "The live check uses a reading service that some sites refuse. The sealed test used direct visits, so live results can differ.",
+  "The live check cannot visit sites itself. It reads the newest public web copies, and those miss many taken-over sites. On the same sealed names, with those copies only, it caught 19%, asked a person about 48% and could not open 23%. We stopped that test early, after 276 bad and 293 good names, because the archive asked us to slow down.",
   "The archive holds a 2019 copy for only part of the names."
  ]
 }

@@ -1,0 +1,9 @@
+// The live page reads "today" from the two newest public crawls. This measures that path on the answer key. Labels are used only for counting.
+// node tests/crawl.mjs <0 practice|1 sealed> <how many of each> ; two readers, saved as it goes
+import fs from 'fs';import {inspect,decide,unseen} from '../docs/js/agent.js';import {newest} from '../docs/js/look.js';import {cases} from '../train.mjs';
+const [half,n]=process.argv.slice(2).map(Number),M=JSON.parse(fs.readFileSync('docs/data/model.json')),C=JSON.parse(fs.readFileSync('docs/data/new-index.json')),F=`data/crawl${half}.json`,seen=fs.existsSync(F)?JSON.parse(fs.readFileSync(F)):{};
+const P=cases.filter(o=>o.test===half&&o.now.code===200),L=[...P.filter(o=>o.label==='usurped').slice(0,n),...P.filter(o=>o.label==='live').slice(0,n)],R=[],q=[...L],t0=Date.now();let bad=0;
+await Promise.all([0,1].map(async()=>{for(let c;(c=q.shift())&&bad<8;){const o={domain:c.domain,rank:c.rank,title:c.title,seen:c.seen,reg:c.reg};if(decide(o,1,M)==='today'&&!(c.domain in seen)){seen[c.domain]=await newest(c.domain,C);if(seen[c.domain]?.code==='no answer'){bad++;delete seen[c.domain];continue}bad=0}
+ const x=seen[c.domain];await inspect(o,M,{registry:async()=>c.reg,today:async()=>x||{code:'no answer'},before:async()=>c.old||{none:true}});R.push({d:c.domain,y:c.label==='usurped',v:!x&&o.looks.length>1?unseen(o):o.verdict,code:x?.code})}}));
+fs.writeFileSync(F,JSON.stringify(seen));if(bad>=8)console.log('stopped: the archive is not answering');
+const pc=(a,b)=>(100*a/b).toFixed(1)+'%';for(const [t,y] of [['taken over',true],['good',false]]){const A=R.filter(r=>r.y===y);console.log((half?'SEALED':'PRACTICE'),A.length,t,['taken','ask','fine','dead','open','unread'].map(v=>v+' '+pc(A.filter(r=>r.v===v).length,A.length)).join(', '))}console.log(((Date.now()-t0)/1000).toFixed(0)+'s');
