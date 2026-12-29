@@ -33,7 +33,7 @@ Link: ${url}
 The name ${o.domain} is no longer registered. Anyone could register it and receive your visitors.
 
 What we suggest:
-1. Remove the link, or point it to an archived copy: ${copy}
+1. Remove the link, or point it to an archived copy, after checking it: ${copy}
 2. If the name belonged to a partner of yours, tell them today. They may still be able to register it again.
 
 We checked public records only. Please check the link yourself before you change it.` : `Subject: A link on your page now leads to a different owner
@@ -44,7 +44,7 @@ Link: ${url}
 ${reasons(o).join('\n')}
 
 What we suggest:
-1. Remove the link, or point it to an archived copy: ${copy}
+1. Remove the link, or point it to an archived copy, after checking it: ${copy}
 2. If the organisation has a new address, use that instead.
 
 We checked public records only. Please check the link yourself before you change it.`,
@@ -56,7 +56,7 @@ We checked public records only. Please check the link yourself before you change
 اسم النطاق ${o.domain} غير مسجّل حالياً، ويمكن لأي شخص تسجيله واستقبال زوّار صفحتكم.
 
 نقترح ما يلي:
-1. حذف الرابط أو توجيهه إلى نسخة مؤرشفة: ${copy}
+1. حذف الرابط أو توجيهه إلى نسخة مؤرشفة بعد التحقق منها: ${copy}
 2. إذا كان الاسم يعود إلى أحد شركائكم فأبلغوه اليوم، فقد يتمكن من تسجيله من جديد.
 
 اعتمدنا على سجلات عامة فقط. يرجى التحقق من الرابط قبل تعديله.` : `الموضوع: رابط في صفحتكم أصبح يقود إلى مالك مختلف
@@ -64,11 +64,32 @@ We checked public records only. Please check the link yourself before you change
 الصفحة: ${page}
 الرابط: ${url}
 
-يبدو أن اسم النطاق ${o.domain} انتقل إلى مالك آخر ولم يعد الموقع الذي قصدتموه.${o.reg?.reg ? ` تاريخ التسجيل الحالي: ${o.reg.reg}.` : ''}
+يبدو أن اسم النطاق ${o.domain} انتقل إلى مالك آخر ولم يعد الموقع الذي قصدتموه.
+${arabic(o).join('\n')}
 
 نقترح ما يلي:
-1. حذف الرابط أو توجيهه إلى نسخة مؤرشفة: ${copy}
+1. حذف الرابط أو توجيهه إلى نسخة مؤرشفة بعد التحقق منها: ${copy}
 2. إذا كان للجهة عنوان جديد فاستخدموه بدلاً منه.
 
 اعتمدنا على سجلات عامة فقط. يرجى التحقق من الرابط قبل تعديله.`};
 }
+
+const AM = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'], ad = s => `${+s.slice(8, 10)} ${AM[+s.slice(5, 7) - 1]} ${s.slice(0, 4)}`;
+// The same facts in Arabic, from the same record.
+export function arabic(o) {
+  const E = reasons(o).join(' '), R = [], r = o.reg || {}, h = E.match(/gambling words (\d+) times/);
+  if (r.reg) R.push(o.seen && r.reg > o.seen ? `سُجّل الاسم في ${ad(r.reg)}، أي بعد آخر قراءة للرابط في ${ad(o.seen)}.` : `تاريخ تسجيل الاسم: ${ad(r.reg)}.`);
+  if (h) R.push(`تتكرر كلمات القمار في الصفحة الحالية ${h[1]} مرة.`); if (/offers the name for sale/.test(E)) R.push('الصفحة الحالية تعرض الاسم للبيع.'); if (/different site\.$|sends visitors to a different site/.test(E)) R.push('العنوان يحوّل الزوّار الآن إلى موقع آخر.'); if (/refused to be read/.test(E)) R.push('رفض الموقع القراءة، لذلك لا نعرف محتوى صفحته الحالية.');
+  return R;
+}
+// What the agent did, look by look, with its doubt after each and why it went on or stopped.
+const LOOK = {1: 'Asked the public registry who holds the name', 2: 'Opened the page as it is now', 3: 'Compared it with the 2019 copy'};
+const THEN = {today: 'Not sure. Next: open the page.', before: 'Still not sure. Next: find the old page.', fine: 'Low doubt. Stop.', taken: 'High doubt, with evidence. Stop, and ask a person to approve.', ask: 'Neither high nor low. Stop, and ask a person.', open: 'No record and no name servers. Stop.', dead: 'The page does not load. Stop.'};
+export function trace(o) {
+  const T = (o.trace || []).map(t => ({look: LOOK[t.stage], p: t.next === 'open' ? null : t.p, then: t.stage === 1 && t.next === 'today' && t.p >= 60 ? 'High doubt, but a record alone is not proof. Next: open the page.' : THEN[t.next] || ''}));
+  if (T.length && o.why === 'budget') T.at(-1).then = 'Some doubt, but other names are more doubtful. No reads were left for it.';
+  if (T.length && o.why === 'unread') T.at(-1).then = o.verdict === 'ask' ? 'Tried to open the page and could not. The name is newer than the link, so ask a person.' : 'Tried to open the page and could not. Say so.';
+  return T;
+}
+export const mail = t => `mailto:?subject=${encodeURIComponent(t.split('\n')[0].replace(/^Subject: /, ''))}&body=${encodeURIComponent(t.split('\n').slice(2).join('\n').slice(0, 1700))}`;
+export const citation = o => { const l = o.links[0], c = l.archive ? `|archive-url=${l.archive} ` : '|archive-url= '; return `{{cite web |url=${l.url} |title=${l.title || ''} ${l.seen ? `|access-date=${l.seen} ` : ''}${c}|url-status=usurped}}`; };

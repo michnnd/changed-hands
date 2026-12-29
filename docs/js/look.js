@@ -32,6 +32,16 @@ export async function todayByReader(url) {
     return {code, to: x.url || url, title: String(x.title || '').slice(0, 160), lang: x.metadata?.lang || '', text: text.slice(0, 3000), links: x.links, raw: x.content};
   } catch { return {code: 'no answer'}; }
 }
+// Today's real page, opened in a real browser by a public service (microlink.io). It allows only a handful of reads a day, so they go to the most doubtful names.
+export async function realPage(d) {
+  try {
+    const r = await get(`https://api.microlink.io/?url=${encodeURIComponent('http://' + d + '/')}&data.text.selector=body&data.text.attr=text`, {}, 30000); if (r.status === 429) return {code: 'busy'};
+    const j = await r.json(), x = j.data; if (j.status !== 'success' || !x) return {code: 'no answer'}; const c = j.statusCode;
+    return {code: c === 404 || c === 410 ? c : c === 200 && !wall(x.title) ? 200 : 403, to: x.url, title: String(x.title || '').slice(0, 160), lang: x.lang || '', text: String(x.text || '').replace(/\s+/g, ' ').slice(0, 3000)};
+  } catch { return {code: 'no answer'}; }
+}
+// Tries each way of seeing the page in turn and keeps the first real answer.
+export function eyesToday(crawls) { const real = politeReader(5, 300, realPage), late = politeReader(); return async o => { for (const f of [() => real(o.domain), () => newest(o.domain, crawls), () => late('http://' + o.domain + '/')]) { const x = await f(); if (x && x.code !== 'busy' && x.code !== 'no answer') return x; } return {code: 'no answer'}; }; }
 // The reading service is shared and free, so the live page asks it only for names no crawl knows: a few per run, one at a time, and it stops at the first refusal.
 export function politeReader(max = 10, gap = 3500, read = todayByReader) { let left = max, line = Promise.resolve(); return url => line = line.then(async () => { if (left <= 0) return {code: 'no answer'}; left--; const x = await read(url); if (x.code === 'busy') left = 0; if (left) await wait(gap); return x; }); }
 // Look 3: what it used to be. Reads three small pieces of a 2019 crawl by Common Crawl.

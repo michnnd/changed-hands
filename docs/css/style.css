@@ -34,3 +34,5 @@ textarea{display:block;width:100%;min-height:190px;margin-top:10px;padding:14px 
 
 section{scroll-margin-top:59px}.week{margin-top:28px;max-width:46em;font-size:18px}
 #live{margin:0 0 14px}
+.trace{list-style:none;margin:10px 0 0;padding:0;border-top:1px solid var(--line)}.trace li{display:grid;grid-template-columns:1fr auto;gap:4px 16px;padding:12px 0;border-bottom:1px solid var(--line);font-size:17px}.trace .score{font-weight:600;color:var(--soft)}.trace .meter{grid-column:1/-1;height:6px;border-radius:3px;background:linear-gradient(90deg,var(--ink) var(--d),var(--line) var(--d))}.trace p{grid-column:1/-1;margin:0;color:var(--soft)}
+a.btn,a.go{text-decoration:none;display:inline-flex;align-items:center}

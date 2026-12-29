@@ -1,6 +1,6 @@
 {
  "title": "In the UAE, four trusted names belong to nobody.",
- "text": "On 29 December 2026 the agent read 6,000 archived pages and found outside links on 483 UAE websites, without visiting those websites. Each result below was then checked against the name’s older copies. Five names have already changed hands. Four can still be saved.",
+ "text": "On 29 December 2026 our first sweep read 6,000 archived pages, out of 82,968 listed, and found outside links on 483 UAE websites without visiting those websites. It proposed names by date and page content; each result below was then checked by eye against older copies. Five names have already changed hands. Four can still be saved. This is a first sample, not the whole country.",
  "cases": [
   {
    "from": "A university’s partners page",
@@ -33,26 +33,26 @@
    "kind": "taken"
   },
   {
-   "from": "A government guide for new residents",
-   "was": "Listed there as a nearby school",
+   "from": "A government website",
+   "was": "An education provider",
    "now": "Nobody owns the name",
    "kind": "open"
   },
   {
-   "from": "A university’s partners page",
-   "was": "A school, seen in its 2019 copy",
+   "from": "A university website",
+   "was": "An education provider",
    "now": "Nobody owns the name",
    "kind": "open"
   },
   {
-   "from": "A university’s partners page",
-   "was": "A partner, shown there by its logo",
+   "from": "A university website",
+   "was": "An education provider",
    "now": "Nobody owns the name",
    "kind": "open"
   },
   {
-   "from": "A school’s news page",
-   "was": "A meal ordering service for pupils, named in the news post",
+   "from": "A school website",
+   "was": "A service for schools",
    "now": "Nobody owns the name",
    "kind": "open"
   }

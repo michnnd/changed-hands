@@ -12,7 +12,7 @@ For each outside address on a page the agent takes up to three looks, and stops 
 2. **Today.** What the page shows now.
 3. **Before.** A 2019 copy from Common Crawl.
 
-The registry is cheap, so every name is asked there first. Opening pages is costly, so the most doubtful names are opened first. The verdict is one of: same owner, changed hands, owned by nobody, does not load, or *you decide*. It drafts a private notice in English and Arabic. It cannot send it. A person approves, and every step goes into a record in which any later change shows.
+The registry is cheap, so every name is asked there first. Opening pages is costly, so the most doubtful names are opened first. The verdict is one of: same owner, changed hands, owned by nobody, does not load, or *you decide*. It drafts a private notice in English and Arabic. It cannot send it. A person approves, and every step goes into a record. Each line carries the fingerprint of the line before it, so a later change shows if the last fingerprint was kept elsewhere. The record is not signed. After approval a person can open the notice as an email draft, or take the corrected citation and open the article to edit.
 
 There is no language model in the decision. The three scorers are small tree models trained on our own answer key, so the same evidence always gives the same answer.
 
@@ -27,9 +27,11 @@ Answer key: links that Wikipedia's editors marked as taken over, and links they 
 | The agent alone | 63.8% | 0.7% |
 | The agent, with the ones it hands to a person | 90.2% | 0.7% |
 
+The two rules find more than the agent alone because they accuse six times as many good links. Allowed the same share of wrong accusations (4%), the agent would find 83%; that was worked out after the test was opened, so treat it as a guide.
+
 It also hands 10% of the good links to a person. The 90.2% counts only if that person answers correctly. Counting every address in the sealed half, also those that no longer load (455 taken over, 551 good): caught 41.5%, asked 21.1%, not loading 28.4%, nobody owns it 2.2%, called fine 6.8%; 0.7% of good ones wrongly accused.
 
-Frozen files (SHA-1 at the time of the sealed run): `clues.js` 81b05499, `model.json` 7c2e67d0, `known.txt` 5621e7f9, `agent.js` fe3b99ad. After the run only the live page's queue and error handling in `agent.js` changed, not the decision.
+Frozen files (SHA-1 at the time of the sealed run): `clues.js` 81b05499, `model.json` 7c2e67d0, `known.txt` 5621e7f9, `agent.js` fe3b99ad. After the run the live page's queue and error handling changed, and one rule was added: a top 10,000 site registered before the link was written is not worth a question. A fresh sealed set is being prepared to test it.
 
 ## What it does not do
 
@@ -40,7 +42,7 @@ It reads public pages, public records and a public archive. It never logs in, sc
 - One in ten taken-over links that load were called "same owner" in the sealed test.
 - Some endings, such as `.ae` and `.au`, give a web page no registration record.
 - The answer key is mostly English Wikipedia and has mistakes in both directions.
-- The live page cannot visit sites itself. It reads the two newest Common Crawl copies, then asks r.jina.ai for a few names no copy holds. Those copies miss many taken-over sites. On the same sealed names, with the copies only: caught 19.2%, asked 47.5%, called fine 9.4%, could not open 23.2%; 0.7% of good ones wrongly accused. That test stopped early (276 bad, 293 of 428 good) when the archive asked us to slow down. The main test above used direct visits, as `watch.mjs` does.
+- The live page cannot visit sites itself. It opens the five most doubtful names through microlink.io, reads the two newest Common Crawl copies for the rest, then asks r.jina.ai for a few names no copy holds. Those copies miss many taken-over sites. On the same sealed names, with the copies only: caught 19.2%, asked 47.5%, called fine 9.4%, could not open 23.2%; 0.7% of good ones wrongly accused. That test stopped early (276 bad, 293 of 428 good) when the archive asked us to slow down. The main test above used direct visits, as `watch.mjs` does.
 - The example runs on the page are saved: real runs of `watch.mjs` with the date shown.
 - The 2019 copy exists for only part of the names.
 
