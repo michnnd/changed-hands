@@ -18,20 +18,25 @@ There is no language model in the decision. The three scorers are small tree mod
 
 ## Results
 
-Answer key: links that Wikipedia's editors marked as taken over, and links they did not mark. Half was sealed by a fixed rule on the name, the agent was frozen, and the sealed half was opened once on 29 December 2026: 276 taken-over addresses that still load and 428 good ones.
+Answer key: links that Wikipedia's editors marked as taken over, and links they did not mark. Part of it was sealed by a fixed rule on the name. Each sealed set was opened once, on 29 December 2026, with the agent frozen and the goal written down first (at least 80% surfaced, at most 2% wrongly accused).
 
-| | Finds taken-over links | Wrongly accuses a good one |
-|---|---|---|
-| Ordinary link checker | 0% | 0% |
-| Two simple rules (gambling words, or registered after the link) | 73.6% | 4.2% |
-| The agent alone | 63.8% | 0.7% |
-| The agent, with the ones it hands to a person | 90.2% | 0.7% |
+| Addresses that still load | Finds taken-over links | Wrongly accuses a good one | Asks about a good one |
+|---|---|---|---|
+| Ordinary link checker | 0% | 0% | 0% |
+| Two simple rules (gambling words, or registered after the link) | 75% | 4.1% | 0% |
+| The agent alone | 64% | 1.1% | 0% |
+| The agent, with the ones it hands to a person | 90% | 1.1% | 9% |
 
-The two rules find more than the agent alone because they accuse six times as many good links. Allowed the same share of wrong accusations (4%), the agent would find 83%; that was worked out after the test was opened, so treat it as a guide.
+| | Taken over / good | Alone | With a person | Wrong | Asks about good | Rules: finds / wrong |
+|---|---|---|---|---|---|---|
+| First sealed set | 276 / 428 | 63.8% | 90.2% | 0.7% | 10.0% | 73.6% / 4.2% |
+| Second sealed set | 141 / 232 | 65.2% | 90.8% | 1.7% | 8.2% | 78.0% / 3.9% |
 
-It also hands 10% of the good links to a person. The 90.2% counts only if that person answers correctly. Counting every address in the sealed half, also those that no longer load (455 taken over, 551 good): caught 41.5%, asked 21.1%, not loading 28.4%, nobody owns it 2.2%, called fine 6.8%; 0.7% of good ones wrongly accused.
+The 90% counts only if the person answers correctly. The two rules find more than the agent alone because they accuse four times as many good links. Allowed the same share of wrong accusations (4%), the agent would find 83% of the first set; that was worked out after the set was opened, so treat it as a guide.
 
-Frozen files (SHA-1 at the time of the sealed run): `clues.js` 81b05499, `model.json` 7c2e67d0, `known.txt` 5621e7f9, `agent.js` fe3b99ad. After the run the live page's queue and error handling changed, and one rule was added: a top 10,000 site registered before the link was written is not worth a question. A fresh sealed set is being prepared to test it.
+Counting every address, also those that no longer load. First set (455 taken over): caught 41.5%, asked 21.1%, not loading 28.4%, nobody owns it 2.2%, called fine 6.8%. Second set (220): 43.6%, 21.4%, 24.1%, 4.5%, 6.4%.
+
+Between the two sets one rule was added: a top 10,000 site registered before the link was written is not worth a question. The model and its limits did not change. SHA-1: `clues.js` 81b05499, `model.json` 7c2e67d0, `known.txt` 5621e7f9, `agent.js` fe3b99ad (first set) and a465bc01 (second set).
 
 ## What it does not do
 
@@ -39,7 +44,7 @@ It reads public pages, public records and a public archive. It never logs in, sc
 
 ## Known faults
 
-- One in ten taken-over links that load were called "same owner" in the sealed test.
+- One in ten taken-over links that load were called "same owner" in the sealed tests.
 - Some endings, such as `.ae` and `.au`, give a web page no registration record.
 - The answer key is mostly English Wikipedia and has mistakes in both directions.
 - The live page cannot visit sites itself. It opens the five most doubtful names through microlink.io, reads the two newest Common Crawl copies for the rest, then asks r.jina.ai for a few names no copy holds. Those copies miss many taken-over sites. On the same sealed names, with the copies only: caught 19.2%, asked 47.5%, called fine 9.4%, could not open 23.2%; 0.7% of good ones wrongly accused. That test stopped early (276 bad, 293 of 428 good) when the archive asked us to slow down. The main test above used direct visits, as `watch.mjs` does.
