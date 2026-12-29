@@ -33,3 +33,4 @@ textarea{display:block;width:100%;min-height:190px;margin-top:10px;padding:14px 
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 
 section{scroll-margin-top:59px}.week{margin-top:28px;max-width:46em;font-size:18px}
+#live{margin:0 0 14px}
